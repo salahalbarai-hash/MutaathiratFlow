@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TamweelFlow.ViewModels"
+             xmlns:models="clr-namespace:TamweelFlow.Models"
+             x:Class="TamweelFlow.Views.SettingsPage"
+             x:DataType="vm:SettingsViewModel"
+             FlowDirection="RightToLeft"
+             Title="{Binding Title}">
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="14" Padding="14">
+
+            <!-- إعدادات التقرير الافتراضية -->
+            <Border Style="{StaticResource CardBorderStyle}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="إعدادات التقرير اليومي" Style="{StaticResource SectionCardTitle}" />
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <Label Grid.Column="0"
+                               Text="عدد أيام المواعيد القادمة الافتراضي:"
+                               FontSize="14"
+                               VerticalOptions="Center" />
+
+                        <HorizontalStackLayout Grid.Column="1" Spacing="8" VerticalOptions="Center">
+                            <Button Text="-"
+                                    Command="{Binding DecrementUpcomingDaysCommand}"
+                                    WidthRequest="40"
+                                    HeightRequest="40"
+                                    MinimumHeightRequest="40"
+                                    Padding="0"
+                                    BackgroundColor="{StaticResource Gray200}"
+                                    TextColor="{StaticResource TextPrimary}" />
+                            <Label Text="{Binding DefaultUpcomingDays, StringFormat='{0} أيام'}"
+                                   FontFamily="CairoBold"
+                                   FontSize="15"
+                                   TextColor="{StaticResource Primary}"
+                                   VerticalOptions="Center"
+                                   HorizontalTextAlignment="Center"
+                                   MinimumWidthRequest="54" />
+                            <Button Text="+"
+                                    Command="{Binding IncrementUpcomingDaysCommand}"
+                                    WidthRequest="40"
+                                    HeightRequest="40"
+                                    MinimumHeightRequest="40"
+                                    Padding="0"
+                                    BackgroundColor="{StaticResource Gray200}"
+                                    TextColor="{StaticResource TextPrimary}" />
+                        </HorizontalStackLayout>
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- إدارة المحصّلين -->
+            <Border Style="{StaticResource CardBorderStyle}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="إدارة المحصّلين (مسؤولو التمويل)" Style="{StaticResource SectionCardTitle}" />
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Border Grid.Column="0" Style="{StaticResource InputBoxBorder}">
+                            <Entry Text="{Binding NewCollectorName}" Placeholder="اسم المحصّل الجديد" />
+                        </Border>
+                        <Button Grid.Column="1" Text="إضافة" Command="{Binding AddCollectorCommand}" Padding="18,0" />
+                    </Grid>
+
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Collectors}" Spacing="8">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="models:Collector">
+                                <Border BackgroundColor="#F8FAFC" Stroke="{StaticResource CardBorder}" StrokeShape="RoundRectangle 10" Padding="10">
+                                    <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto" RowSpacing="8" ColumnSpacing="8">
+                                        <VerticalStackLayout Grid.Row="0" Grid.Column="0" VerticalOptions="Center">
+                                            <Label Text="{Binding Name}" FontFamily="CairoBold" FontSize="15" />
+                                            <Label Text="{Binding DisplayOrder, StringFormat='الترتيب في التقرير: {0}'}" FontSize="12" TextColor="{StaticResource TextMuted}" />
+                                        </VerticalStackLayout>
+
+                                        <HorizontalStackLayout Grid.Row="0" Grid.Column="1" Spacing="4" VerticalOptions="Center">
+                                            <Label Text="نشط" FontSize="12" VerticalOptions="Center" TextColor="{StaticResource TextSecondary}" />
+                                            <Switch IsToggled="{Binding IsActive, Mode=OneWay}"
+                                                    Toggled="CollectorActiveSwitch_Toggled" />
+                                        </HorizontalStackLayout>
+
+                                        <HorizontalStackLayout Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Spacing="6">
+                                            <Button Text="▲"
+                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:SettingsViewModel}}, Path=MoveCollectorUpCommand, x:DataType=vm:SettingsViewModel}"
+                                                    CommandParameter="{Binding .}"
+                                                    WidthRequest="38"
+                                                    HeightRequest="36"
+                                                    MinimumHeightRequest="36"
+                                                    Padding="0"
+                                                    BackgroundColor="{StaticResource Gray200}"
+                                                    TextColor="{StaticResource TextPrimary}" />
+                                            <Button Text="▼"
+                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:SettingsViewModel}}, Path=MoveCollectorDownCommand, x:DataType=vm:SettingsViewModel}"
+                                                    CommandParameter="{Binding .}"
+                                                    WidthRequest="38"
+                                                    HeightRequest="36"
+                                                    MinimumHeightRequest="36"
+                                                    Padding="0"
+                                                    BackgroundColor="{StaticResource Gray200}"
+                                                    TextColor="{StaticResource TextPrimary}" />
+                                            <Button Text="تعديل الاسم"
+                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:SettingsViewModel}}, Path=RenameCollectorCommand, x:DataType=vm:SettingsViewModel}"
+                                                    CommandParameter="{Binding .}"
+                                                    HeightRequest="36"
+                                                    MinimumHeightRequest="36"
+                                                    Padding="12,0"
+                                                    FontSize="12"
+                                                    BackgroundColor="{StaticResource Secondary}"
+                                                    TextColor="{StaticResource Primary}" />
+                                            <Button Text="تفعيل/تعطيل"
+                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:SettingsViewModel}}, Path=ToggleCollectorActiveCommand, x:DataType=vm:SettingsViewModel}"
+                                                    CommandParameter="{Binding .}"
+                                                    HeightRequest="36"
+                                                    MinimumHeightRequest="36"
+                                                    Padding="10,0"
+                                                    FontSize="12"
+                                                    BackgroundColor="{StaticResource Gray200}"
+                                                    TextColor="{StaticResource TextPrimary}" />
+                                            <Button Text="حذف"
+                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:SettingsViewModel}}, Path=DeleteCollectorCommand, x:DataType=vm:SettingsViewModel}"
+                                                    CommandParameter="{Binding .}"
+                                                    HeightRequest="36"
+                                                    MinimumHeightRequest="36"
+                                                    Padding="12,0"
+                                                    FontSize="12"
+                                                    BackgroundColor="#FEE2E2"
+                                                    TextColor="#DC2626" />
+                                        </HorizontalStackLayout>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- النسخ الاحتياطي واستعادة قاعدة البيانات -->
+            <Border Style="{StaticResource CardBorderStyle}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="النسخ الاحتياطي واستعادة البيانات" Style="{StaticResource SectionCardTitle}" />
+                    <Label Text="احتفظ بنسخة من قاعدة البيانات (.db3) عبر واتساب أو Google Drive أو ملفات الجهاز لاستعادتها في أي وقت."
+                           FontSize="12"
+                           TextColor="{StaticResource TextSecondary}" />
+
+                    <Button Text="تصدير نسخة احتياطية (.db3)"
+                            Command="{Binding ExportBackupCommand}"
+                            BackgroundColor="{StaticResource Primary}" />
+
+                    <Button Text="استعادة من نسخة احتياطية (.db3)"
+                            Command="{Binding RestoreBackupCommand}"
+                            BackgroundColor="{StaticResource Tertiary}" />
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

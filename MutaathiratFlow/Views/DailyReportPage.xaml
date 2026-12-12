@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TamweelFlow.ViewModels"
+             xmlns:controls="clr-namespace:TamweelFlow.Controls"
+             x:Class="TamweelFlow.Views.DailyReportPage"
+             x:DataType="vm:DailyReportViewModel"
+             FlowDirection="RightToLeft"
+             Title="{Binding Title}">
+
+    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="10" Padding="12,10,12,12">
+
+        <!-- شريط الفلتر والملخص العلوي -->
+        <Border Grid.Row="0" Style="{StaticResource CardBorderStyle}" Padding="12">
+            <VerticalStackLayout Spacing="10">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                    <VerticalStackLayout Grid.Column="0" Spacing="2">
+                        <Label Text="التاريخ المرجعي للتقرير" Style="{StaticResource FieldLabel}" />
+                        <Border Style="{StaticResource InputBoxBorder}" Padding="8,0">
+                            <DatePicker Date="{Binding ReferenceDate, Mode=TwoWay}" Format="yyyy/MM/dd" />
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <Button Grid.Column="1"
+                            Text="اليوم"
+                            Command="{Binding SetTodayCommand}"
+                            VerticalOptions="End"
+                            BackgroundColor="{StaticResource Secondary}"
+                            TextColor="{StaticResource Primary}"
+                            Padding="16,0"
+                            HeightRequest="44" />
+                </Grid>
+
+                <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8" VerticalOptions="Center">
+                    <Label Grid.Column="0"
+                           Text="المواعيد القادمة خلال:"
+                           FontFamily="CairoBold"
+                           FontSize="13"
+                           VerticalOptions="Center" />
+                    <Button Grid.Column="1"
+                            Text="-"
+                            Command="{Binding DecrementUpcomingDaysCommand}"
+                            WidthRequest="38"
+                            MinimumWidthRequest="38"
+                            HeightRequest="38"
+                            MinimumHeightRequest="38"
+                            Padding="0"
+                            CornerRadius="8"
+                            BackgroundColor="{StaticResource Gray200}"
+                            TextColor="{StaticResource TextPrimary}" />
+                    <Label Grid.Column="2"
+                           Text="{Binding UpcomingDays, StringFormat='{0} أيام'}"
+                           FontFamily="CairoBold"
+                           FontSize="14"
+                           TextColor="{StaticResource Primary}"
+                           VerticalOptions="Center"
+                           HorizontalTextAlignment="Center"
+                           MinimumWidthRequest="54" />
+                    <Button Grid.Column="3"
+                            Text="+"
+                            Command="{Binding IncrementUpcomingDaysCommand}"
+                            WidthRequest="38"
+                            MinimumWidthRequest="38"
+                            HeightRequest="38"
+                            MinimumHeightRequest="38"
+                            Padding="0"
+                            CornerRadius="8"
+                            BackgroundColor="{StaticResource Gray200}"
+                            TextColor="{StaticResource TextPrimary}" />
+                </Grid>
+
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" VerticalOptions="Center">
+                    <Label Grid.Column="0"
+                           Text="اضغط على أي عميل للتسديد السريع"
+                           FontSize="12"
+                           TextColor="{StaticResource TextMuted}"
+                           VerticalOptions="Center" />
+
+                    <HorizontalStackLayout Grid.Column="1" Spacing="6" VerticalOptions="Center">
+                        <Border BackgroundColor="#FEE2E2" StrokeThickness="0" StrokeShape="RoundRectangle 8" Padding="8,4">
+                            <Label Text="{Binding OverdueClientsCount, StringFormat='متأخر: {0}'}"
+                                   FontFamily="CairoBold"
+                                   FontSize="12"
+                                   TextColor="#DC2626" />
+                        </Border>
+                        <Border BackgroundColor="#DBEAFE" StrokeThickness="0" StrokeShape="RoundRectangle 8" Padding="8,4">
+                            <Label Text="{Binding UpcomingClientsCount, StringFormat='قادم: {0}'}"
+                                   FontFamily="CairoBold"
+                                   FontSize="12"
+                                   TextColor="#1D4ED8" />
+                        </Border>
+                    </HorizontalStackLayout>
+                </Grid>
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- المعاينة التفاعلية للتقرير -->
+        <RefreshView Grid.Row="1"
+                     IsRefreshing="{Binding IsRefreshing, Mode=TwoWay}"
+                     Command="{Binding RefreshCommand}">
+            <ScrollView>
+                <VerticalStackLayout Spacing="18" Padding="2,4,2,12">
+                    <Border Style="{StaticResource CardBorderStyle}" Padding="10" BackgroundColor="{StaticResource White}">
+                        <VerticalStackLayout Spacing="20">
+                            <controls:ReportSectionGridView
+                                Section="{Binding ReportData.OverdueSection}"
+                                CellTappedCommand="{Binding CellTappedCommand}" />
+
+                            <BoxView HeightRequest="1" Color="{StaticResource Gray200}" />
+
+                            <controls:ReportSectionGridView
+                                Section="{Binding ReportData.UpcomingSection}"
+                                CellTappedCommand="{Binding CellTappedCommand}" />
+                        </VerticalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+            </ScrollView>
+        </RefreshView>
+
+        <!-- شريط الأزرار السفلي الثابت -->
+        <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="10">
+            <Button Grid.Column="0"
+                    Text="استعراض وطباعة PDF"
+                    Command="{Binding ExportPdfCommand}"
+                    BackgroundColor="{StaticResource Primary}"
+                    FontSize="13" />
+
+            <Button Grid.Column="1"
+                    Text="إرسال كصورة عبر واتساب"
+                    Command="{Binding ShareWhatsAppImageCommand}"
+                    BackgroundColor="{StaticResource WhatsAppGreen}"
+                    FontSize="13" />
+        </Grid>
+
+    </Grid>
+</ContentPage>

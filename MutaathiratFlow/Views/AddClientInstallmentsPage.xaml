@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TamweelFlow.ViewModels"
+             x:Class="TamweelFlow.Views.AddClientInstallmentsPage"
+             x:DataType="vm:AddClientInstallmentsViewModel"
+             FlowDirection="RightToLeft"
+             Title="{Binding Title}">
+
+    <Grid RowDefinitions="*,Auto">
+        <ScrollView Grid.Row="0">
+            <VerticalStackLayout Spacing="12" Padding="14">
+
+                <!-- بيانات العميل مع الإكمال التلقائي الذكي -->
+                <Border Style="{StaticResource CardBorderStyle}">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="بيانات العميل" Style="{StaticResource SectionCardTitle}" />
+
+                        <Label Text="اسم العميل" Style="{StaticResource FieldLabel}" />
+                        <Border Style="{StaticResource InputBoxBorder}">
+                            <Entry Text="{Binding ClientName, Mode=TwoWay}" />
+                        </Border>
+
+                        <!-- قائمة الاقتراحات المنسدلة للعملاء الحاليين -->
+                        <Border IsVisible="{Binding ShowSuggestions}"
+                                BackgroundColor="{StaticResource White}"
+                                Stroke="{StaticResource CardBorder}"
+                                StrokeThickness="1"
+                                StrokeShape="RoundRectangle 12"
+                                Padding="6">
+                            <ScrollView MaximumHeightRequest="210">
+                                <VerticalStackLayout BindableLayout.ItemsSource="{Binding FilteredSuggestions}" Spacing="4">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:ClientSuggestionItem">
+                                            <Border BackgroundColor="#F8FAFC"
+                                                    StrokeThickness="0"
+                                                    StrokeShape="RoundRectangle 10"
+                                                    Padding="12,10">
+                                                <Border.GestureRecognizers>
+                                                    <TapGestureRecognizer
+                                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:AddClientInstallmentsViewModel}}, Path=SelectSuggestedClientCommand, x:DataType=vm:AddClientInstallmentsViewModel}"
+                                                        CommandParameter="{Binding .}" />
+                                                </Border.GestureRecognizers>
+                                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                                    <Label Grid.Column="0"
+                                                           Text="{Binding FullName}"
+                                                           FontFamily="CairoBold"
+                                                           FontSize="14"
+                                                           TextColor="{StaticResource TextPrimary}"
+                                                           VerticalOptions="Center" />
+                                                    <Border Grid.Column="1"
+                                                            BackgroundColor="{StaticResource Secondary}"
+                                                            StrokeThickness="0"
+                                                            StrokeShape="RoundRectangle 8"
+                                                            Padding="8,3"
+                                                            VerticalOptions="Center">
+                                                        <Label Text="{Binding CollectorName}"
+                                                               FontFamily="CairoBold"
+                                                               FontSize="11"
+                                                               TextColor="{StaticResource Primary}" />
+                                                    </Border>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </VerticalStackLayout>
+                            </ScrollView>
+                        </Border>
+
+                        <!-- شارة تأكيد عند اختيار عميل حالي -->
+                        <Border IsVisible="{Binding HasSelectedExistingClient}"
+                                BackgroundColor="#DCFCE7"
+                                StrokeThickness="0"
+                                StrokeShape="RoundRectangle 10"
+                                Padding="12,8">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <Label Grid.Column="0"
+                                       Text="{Binding SelectedClientCollectorText}"
+                                       FontFamily="CairoBold"
+                                       FontSize="13"
+                                       TextColor="#166534"
+                                       VerticalOptions="Center" />
+                                <Button Grid.Column="1"
+                                        Text="تغيير"
+                                        Command="{Binding ClearSelectedClientCommand}"
+                                        HeightRequest="34"
+                                        MinimumHeightRequest="34"
+                                        Padding="12,0"
+                                        FontSize="12"
+                                        BackgroundColor="{StaticResource White}"
+                                        TextColor="{StaticResource Primary}" />
+                            </Grid>
+                        </Border>
+
+                        <!-- اختيار المحصّل عند إدخال عميل جديد -->
+                        <VerticalStackLayout Spacing="4"
+                                             IsVisible="{Binding HasSelectedExistingClient, Converter={StaticResource InverseBoolConverter}}">
+                            <Label Text="المحصّل / مسؤول التمويل" Style="{StaticResource FieldLabel}" />
+                            <Border Style="{StaticResource InputBoxBorder}" Padding="12,10">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding PickCollectorCommand}" />
+                                </Border.GestureRecognizers>
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <Label Grid.Column="0"
+                                           Text="{Binding SelectedCollectorDisplay}"
+                                           FontFamily="CairoBold"
+                                           FontSize="14"
+                                           TextColor="{StaticResource TextPrimary}"
+                                           VerticalOptions="Center" />
+                                    <Label Grid.Column="1"
+                                           Text="▾"
+                                           FontSize="16"
+                                           TextColor="{StaticResource TextSecondary}"
+                                           VerticalOptions="Center" />
+                                </Grid>
+                            </Border>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- إعدادات جدول الأقساط -->
+                <Border Style="{StaticResource CardBorderStyle}">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="تفاصيل وجدولة الأقساط" Style="{StaticResource SectionCardTitle}" />
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                            <VerticalStackLayout Grid.Column="0">
+                                <Label Text="تاريخ أول قسط" Style="{StaticResource FieldLabel}" />
+                                <Border Style="{StaticResource InputBoxBorder}">
+                                    <DatePicker Date="{Binding FirstDueDate, Mode=TwoWay}" Format="yyyy/MM/dd" />
+                                </Border>
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Grid.Column="1">
+                                <Label Text="مبلغ القسط (اختياري)" Style="{StaticResource FieldLabel}" />
+                                <Border Style="{StaticResource InputBoxBorder}">
+                                    <Entry Text="{Binding AmountText}" Placeholder="مثال: 1500" Keyboard="Numeric" />
+                                </Border>
+                            </VerticalStackLayout>
+                        </Grid>
+
+                        <Label Text="عدد الأقساط" Style="{StaticResource FieldLabel}" />
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                            <Button Grid.Column="0"
+                                    Text="-"
+                                    Command="{Binding DecrementCountCommand}"
+                                    WidthRequest="44"
+                                    MinimumWidthRequest="44"
+                                    BackgroundColor="{StaticResource Gray200}"
+                                    TextColor="{StaticResource TextPrimary}" />
+                            <Border Grid.Column="1" Style="{StaticResource InputBoxBorder}">
+                                <Entry Text="{Binding InstallmentsCount}" Keyboard="Numeric" HorizontalTextAlignment="Center" FontFamily="CairoBold" />
+                            </Border>
+                            <Button Grid.Column="2"
+                                    Text="+"
+                                    Command="{Binding IncrementCountCommand}"
+                                    WidthRequest="44"
+                                    MinimumWidthRequest="44"
+                                    BackgroundColor="{StaticResource Gray200}"
+                                    TextColor="{StaticResource TextPrimary}" />
+                        </Grid>
+
+                        <HorizontalStackLayout Spacing="8" Margin="0,4,0,0">
+                            <Button Text="1" Command="{Binding SetInstallmentsCountPresetCommand}" CommandParameter="1" HeightRequest="36" MinimumHeightRequest="36" Padding="12,0" BackgroundColor="{StaticResource Secondary}" TextColor="{StaticResource Primary}" />
+                            <Button Text="4" Command="{Binding SetInstallmentsCountPresetCommand}" CommandParameter="4" HeightRequest="36" MinimumHeightRequest="36" Padding="12,0" BackgroundColor="{StaticResource Secondary}" TextColor="{StaticResource Primary}" />
+                            <Button Text="6" Command="{Binding SetInstallmentsCountPresetCommand}" CommandParameter="6" HeightRequest="36" MinimumHeightRequest="36" Padding="12,0" BackgroundColor="{StaticResource Secondary}" TextColor="{StaticResource Primary}" />
+                            <Button Text="12" Command="{Binding SetInstallmentsCountPresetCommand}" CommandParameter="12" HeightRequest="36" MinimumHeightRequest="36" Padding="12,0" BackgroundColor="{StaticResource Secondary}" TextColor="{StaticResource Primary}" />
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- المعاينة التلقائية القابلة للتعديل -->
+                <Border Style="{StaticResource CardBorderStyle}">
+                    <VerticalStackLayout Spacing="10">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Grid.Column="0" Text="معاينة التواريخ قبل الحفظ (قابلة للتعديل)" Style="{StaticResource SectionCardTitle}" />
+                            <Button Grid.Column="1"
+                                    Text="إعادة توليد"
+                                    Command="{Binding RebuildSchedulePreviewCommand}"
+                                    HeightRequest="34"
+                                    MinimumHeightRequest="34"
+                                    Padding="10,0"
+                                    FontSize="12"
+                                    BackgroundColor="{StaticResource Gray200}"
+                                    TextColor="{StaticResource TextPrimary}" />
+                        </Grid>
+
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding PreviewInstallments}" Spacing="8">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ScheduledInstallmentDraft">
+                                    <Border BackgroundColor="#F8FAFC" Stroke="{StaticResource CardBorder}" StrokeShape="RoundRectangle 10" Padding="10,6">
+                                        <Grid ColumnDefinitions="Auto,*,95,Auto" ColumnSpacing="8" VerticalOptions="Center">
+                                            <Label Grid.Column="0"
+                                                   Text="{Binding InstallmentNumber, StringFormat='#{0}'}"
+                                                   FontFamily="CairoBold"
+                                                   TextColor="{StaticResource Primary}"
+                                                   VerticalOptions="Center" />
+
+                                            <DatePicker Grid.Column="1"
+                                                        Date="{Binding DueDate, Mode=TwoWay}"
+                                                        Format="yyyy/MM/dd"
+                                                        MinimumWidthRequest="110"
+                                                        VerticalOptions="Center" />
+
+                                            <Entry Grid.Column="2"
+                                                   Text="{Binding AmountText, Mode=TwoWay}"
+                                                   Placeholder="المبلغ"
+                                                   Keyboard="Numeric"
+                                                   HorizontalTextAlignment="Center"
+                                                   VerticalOptions="Center" />
+
+                                            <Button Grid.Column="3"
+                                                    Text="×"
+                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:AddClientInstallmentsViewModel}}, Path=RemovePreviewItemCommand, x:DataType=vm:AddClientInstallmentsViewModel}"
+                                                    CommandParameter="{Binding .}"
+                                                    WidthRequest="36"
+                                                    MinimumWidthRequest="36"
+                                                    HeightRequest="36"
+                                                    MinimumHeightRequest="36"
+                                                    Padding="0"
+                                                    BackgroundColor="#FEE2E2"
+                                                    TextColor="#DC2626" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <VerticalStackLayout Grid.Row="1" BackgroundColor="{StaticResource White}" Spacing="0">
+            <BoxView HeightRequest="1" Color="{StaticResource CardBorder}" />
+            <Grid Padding="14,10">
+                <Button Text="حفظ العميل والأقساط"
+                        Command="{Binding SaveCommand}"
+                        BackgroundColor="{StaticResource Primary}"
+                        FontSize="16"
+                        HeightRequest="48" />
+            </Grid>
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

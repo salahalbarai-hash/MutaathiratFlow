@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:TamweelFlow.ViewModels"
+             xmlns:models="clr-namespace:TamweelFlow.Models"
+             x:Class="TamweelFlow.Views.ClientsManagementPage"
+             x:DataType="vm:ClientsManagementViewModel"
+             FlowDirection="RightToLeft"
+             Title="{Binding Title}">
+
+    <Grid RowDefinitions="Auto,Auto,*" RowSpacing="8" Padding="12,10,12,0">
+
+        <!-- شريط البحث -->
+        <Border Grid.Row="0" Style="{StaticResource InputBoxBorder}" BackgroundColor="{StaticResource White}" Padding="4,0">
+            <SearchBar Placeholder="ابحث باسم العميل..."
+                       Text="{Binding SearchText}" />
+        </Border>
+
+        <!-- فلاتر المحصّلين -->
+        <ScrollView Grid.Row="1" Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+            <HorizontalStackLayout BindableLayout.ItemsSource="{Binding FilterChips}" Spacing="8" Padding="2,4">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:CollectorFilterChip">
+                        <Border StrokeThickness="1" StrokeShape="RoundRectangle 20" Padding="14,7">
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="{StaticResource Primary}" />
+                                    <Setter Property="Stroke" Value="{StaticResource Primary}" />
+                                </DataTrigger>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="False">
+                                    <Setter Property="BackgroundColor" Value="{StaticResource White}" />
+                                    <Setter Property="Stroke" Value="{StaticResource CardBorder}" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ClientsManagementViewModel}}, Path=SelectCollectorFilterCommand, x:DataType=vm:ClientsManagementViewModel}"
+                                    CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+                            <Label Text="{Binding Name}" FontFamily="CairoBold" FontSize="13">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
+                                        <Setter Property="TextColor" Value="{StaticResource White}" />
+                                    </DataTrigger>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="False">
+                                        <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </HorizontalStackLayout>
+        </ScrollView>
+
+        <!-- قائمة العملاء -->
+        <RefreshView Grid.Row="2" IsRefreshing="{Binding IsRefreshing, Mode=TwoWay}" Command="{Binding RefreshCommand}">
+            <CollectionView ItemsSource="{Binding FilteredClients}" SelectionMode="None">
+                <CollectionView.EmptyView>
+                    <VerticalStackLayout Spacing="12" VerticalOptions="Center" HorizontalOptions="Center" Padding="24">
+                        <Label Text="لا يوجد عملاء مطابقون للبحث الحالي." FontFamily="CairoBold" FontSize="16" TextColor="{StaticResource TextSecondary}" HorizontalTextAlignment="Center" />
+                        <Button Text="إضافة عميل جديد" Command="{Binding GoToAddClientCommand}" />
+                    </VerticalStackLayout>
+                </CollectionView.EmptyView>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:ClientSummaryItem">
+                        <Border Style="{StaticResource CardBorderStyle}" Margin="0,4">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ClientsManagementViewModel}}, Path=OpenClientDetailsCommand, x:DataType=vm:ClientsManagementViewModel}"
+                                    CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+
+                            <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="*,Auto" RowSpacing="6" ColumnSpacing="8">
+                                <Label Grid.Row="0" Grid.Column="0"
+                                       Text="{Binding FullName}"
+                                       FontFamily="CairoBold"
+                                       FontSize="16"
+                                       TextColor="{StaticResource TextPrimary}" />
+
+                                <Border Grid.Row="0" Grid.Column="1"
+                                        BackgroundColor="{StaticResource Secondary}"
+                                        StrokeThickness="0"
+                                        StrokeShape="RoundRectangle 8"
+                                        Padding="10,3"
+                                        VerticalOptions="Center">
+                                    <Label Text="{Binding CollectorName}"
+                                           FontFamily="CairoBold"
+                                           FontSize="12"
+                                           TextColor="{StaticResource Primary}" />
+                                </Border>
+
+                                <Label Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                                       Text="{Binding SummaryLine}"
+                                       FontSize="13"
+                                       TextColor="{StaticResource TextSecondary}" />
+
+                                <Grid Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" ColumnDefinitions="*,Auto">
+                                    <Label Grid.Column="0"
+                                           Text="{Binding PhoneNumber, StringFormat='الجوال: {0}'}"
+                                           FontSize="12"
+                                           TextColor="{StaticResource TextMuted}"
+                                           IsVisible="{Binding PhoneNumber, Converter={StaticResource StringNotEmptyConverter}}" />
+
+                                    <Border Grid.Column="1"
+                                            BackgroundColor="#FEE2E2"
+                                            StrokeThickness="0"
+                                            StrokeShape="RoundRectangle 8"
+                                            Padding="8,2"
+                                            IsVisible="{Binding OverdueCount, Converter={StaticResource IntGreaterThanZeroConverter}}">
+                                        <Label Text="{Binding OverdueCount, StringFormat='متأخر: {0}'}"
+                                               FontFamily="CairoBold"
+                                               FontSize="11"
+                                               TextColor="#DC2626" />
+                                    </Border>
+                                </Grid>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+
+    </Grid>
+</ContentPage>
